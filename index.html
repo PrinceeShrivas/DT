@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FoodShare — Interactive Assignment Prototype</title>
+  <style>
+    :root {
+      --bg: #f5f7f3;
+      --surface: #ffffff;
+      --surface-soft: #f7faf7;
+      --border: #d7e2d7;
+      --text: #1f2b1f;
+      --muted: #5a6b5a;
+      --primary: #1f7a4b;
+      --primary-strong: #16623c;
+      --accent: #f4a12f;
+      --danger: #d64545;
+      --ok: #2d8a56;
+      --shadow: 0 14px 30px rgba(16, 45, 26, 0.12);
+      --radius: 14px;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at top left, #f9fcf8 0, var(--bg) 50%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 26px;
+    }
+    .page {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #1f7a4b 0%, #145334 100%);
+      border-radius: 22px;
+      color: #f4fff8;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 {
+      font-size: 30px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: 0.2px;
+    }
+    .hero p {
+      color: #d8efe0;
+      line-height: 1.6;
+      max-width: 900px;
+      font-size: 14px;
+    }
+    .hero-pills {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: #e9fff2;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 20px rgba(16, 45, 26, 0.06);
+      position: sticky;
+      top: 20px;
+    }
+    .panel h2 {
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
+    .panel-sub {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .flow-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .flow-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #f9fcf9;
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+    .flow-btn:hover {
+      border-color: #a5c4ab;
+      transform: translateY(-1px);
+    }
+    .flow-btn.active {
+      background: #eaf5ed;
+      border-color: #8fb99b;
+    }
+    .flow-title {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .flow-assump {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .coverage {
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .coverage-row {
+      background: #f8fbf8;
+      border: 1px solid #e6efe6;
+      border-radius: 9px;
+      padding: 8px;
+      font-size: 12px;
+      color: #304430;
+      line-height: 1.4;
+    }
+    .coverage-row b {
+      font-size: 11px;
+      color: #245730;
+      display: inline-block;
+      margin-right: 4px;
+    }
+    .prototype-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 8px 20px rgba(16, 45, 26, 0.06);
+    }
+    .phone-frame {
+      width: min(100%, 430px);
+      margin: 0 auto;
+      border: 1.5px solid #bdd3c0;
+      border-radius: 32px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 18px 40px rgba(16, 45, 26, 0.18);
+    }
+    .phone-top {
+      background: #0f4f32;
+      color: #d6efdf;
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 13px;
+      letter-spacing: 0.2px;
+    }
+    .app-screen {
+      display: none;
+      min-height: 730px;
+      background: #f5f8f5;
+    }
+    .app-screen.visible {
+      display: block;
+    }
+    .app-header {
+      padding: 16px;
+      background: linear-gradient(145deg, #1f7a4b, #175e3a);
+      color: #effff5;
+    }
+    .app-header h3 {
+      font-size: 20px;
+      margin-bottom: 4px;
+      letter-spacing: 0.2px;
+    }
+    .app-header p {
+      font-size: 12px;
+      color: #d4ebdc;
+      line-height: 1.4;
+    }
+    .assumption-note {
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #f3fff7;
+    }
+    .content {
+      padding: 14px;
+      display: grid;
+      gap: 11px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid #dce7dd;
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: 0 5px 12px rgba(20, 72, 34, 0.05);
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .section-title {
+      font-size: 11px;
+      color: #4d5f4e;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .cta {
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #f1fff5;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      width: 100%;
+      transition: background .18s ease;
+    }
+    .cta:hover {
+      background: var(--primary-strong);
+    }
+    .cta.secondary {
+      background: #f2f7f2;
+      border: 1px solid #c8dbc9;
+      color: #1f6e42;
+    }
+    .cta.warn {
+      background: #f5a52e;
+      color: #3c2400;
+    }
+    .inline-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-right: 5px;
+    }
+    .pill.high {
+      background: #fceaea;
+      color: #a62b2b;
+    }
+    .pill.medium {
+      background: #fff3dd;
+      color: #8a5508;
+    }
+    .pill.low {
+      background: #e8f6ee;
+      color: #276942;
+    }
+    .item-card {
+      background: #ffffff;
+      border: 1px solid #dde8df;
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .item-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #203121;
+      margin-bottom: 3px;
+    }
+    .item-meta {
+      font-size: 11px;
+      color: #576757;
+      line-height: 1.4;
+    }
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .mini-btn {
+      flex: 1;
+      border: 1px solid #c2d6c5;
+      background: #f7fbf7;
+      border-radius: 8px;
+      padding: 7px;
+      font-size: 11px;
+      cursor: pointer;
+      color: #215c38;
+      font-weight: 600;
+    }
+    .mini-btn.primary {
+      background: #1f7a4b;
+      border-color: #1f7a4b;
+      color: #f1fff6;
+    }
+    .mini-btn.danger {
+      color: #8f2f2f;
+      border-color: #eac5c5;
+      background: #fff4f4;
+    }
+    .mini-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+      background: #edf3ee;
+      color: #5f735f;
+      border-color: #cfe0d2;
+    }
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 4px 6px;
+      white-space: nowrap;
+      line-height: 1;
+      margin-top: 1px;
+    }
+    .badge.high {
+      background: #fceaea;
+      color: #9c2f2f;
+    }
+    .badge.medium {
+      background: #fff0da;
+      color: #8c5308;
+    }
+    .badge.low {
+      background: #e8f6ed;
+      color: #2e744a;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .input-wrap {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    label {
+      font-size: 11px;
+      color: #4f5f50;
+      font-weight: 600;
+    }
+    input, select {
+      width: 100%;
+      border: 1px solid #c6d9ca;
+      background: #f9fcf9;
+      border-radius: 8px;
+      padding: 8px 9px;
+      font-size: 12px;
+      color: #223323;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #76a985;
+      box-shadow: 0 0 0 3px rgba(31, 122, 75, 0.1);
+    }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid #d8e6da;
+      border-radius: 9px;
+      padding: 8px 9px;
+      background: #f9fcf9;
+      margin-bottom: 8px;
+    }
+    .switch-row strong {
+      font-size: 12px;
+      color: #223423;
+    }
+    .switch-row span {
+      display: block;
+      font-size: 10px;
+      color: #5b6c5c;
+      margin-top: 2px;
+    }
+    .checkbox {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin: 8px 0 10px;
+      font-size: 11px;
+      color: #4f5f50;
+      line-height: 1.4;
+    }
+    .checkbox input {
+      margin-top: 1px;
+      width: auto;
+    }
+    .board-card {
+      border: 1px solid #d9e5db;
+      border-radius: 11px;
+      padding: 10px;
+      background: #ffffff;
+      margin-bottom: 8px;
+    }
+    .board-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .trust-chip {
+      display: inline-block;
+      background: #e8f5ec;
+      color: #266743;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid #b3d4bf;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat {
+      border: 1px solid #d9e6db;
+      border-radius: 10px;
+      padding: 10px;
+      background: #fbfefb;
+    }
+    .stat .num {
+      font-size: 21px;
+      font-weight: 700;
+      color: #1d603b;
+      margin-top: 4px;
+    }
+    .stat .lbl {
+      font-size: 11px;
+      color: #5a6b5a;
+      line-height: 1.35;
+    }
+    .leaderboard-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed #d7e3d8;
+      padding: 8px 0;
+      font-size: 12px;
+    }
+    .leaderboard-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .leaderboard-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #2a3d2b;
+      font-weight: 600;
+    }
+    .dot {
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: #e5f2e8;
+      color: #1f7246;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      border: 1px solid #c3dbca;
+    }
+    .score {
+      font-weight: 700;
+      color: #1f6940;
+      font-size: 12px;
+    }
+    .event {
+      font-size: 11px;
+      color: #4f6150;
+      border-left: 3px solid #c4dcc8;
+      padding: 7px 9px;
+      background: #fbfefb;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 7px;
+      line-height: 1.4;
+    }
+    .screen-footer {
+      border-top: 1px solid #d5e3d7;
+      background: #f7faf7;
+      padding: 9px 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .tab {
+      border: 1px solid #d6e3d8;
+      background: #ffffff;
+      border-radius: 9px;
+      cursor: pointer;
+      padding: 7px 6px;
+      font-size: 10px;
+      color: #486049;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .tab.active {
+      border-color: #9fc0a8;
+      background: #e9f5ed;
+      color: #1f683f;
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #163f28;
+      color: #ecfff2;
+      border: 1px solid #3f7a5a;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 12px;
+      box-shadow: 0 8px 20px rgba(10, 30, 17, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+      z-index: 40;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(7, 16, 10, 0.55);
+      padding: 20px;
+      z-index: 60;
+    }
+    .modal-wrap.visible {
+      display: flex;
+    }
+    .modal {
+      width: min(100%, 420px);
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #c8d9cb;
+      padding: 14px;
+      box-shadow: 0 16px 36px rgba(8, 22, 14, 0.25);
+    }
+    .modal h4 {
+      font-size: 16px;
+      margin-bottom: 6px;
+      color: #203422;
+    }
+    .modal small {
+      color: #566a57;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .modal-meta {
+      margin: 10px 0;
+      border: 1px solid #dae7dd;
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fcf9;
+      font-size: 12px;
+      color: #2f4431;
+      line-height: 1.55;
+    }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (max-width: 1020px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        position: static;
+      }
+    }
+    @media (max-width: 520px) {
+      body {
+        padding: 12px;
+      }
+      .hero h1 {
+        font-size: 24px;
+      }
+      .hero {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <h1>FoodShare — Smart Pantry + Community Sharing</h1>
+      <p>
+        Interactive assignment prototype for reducing apartment-level food waste through expiry tracking, trusted neighbour sharing, and measurable impact.
+        This implementation includes a complete clickable flow with assumption-based screen annotations and a realistic end-to-end user journey.
+      </p>
+      <div class="hero-pills">
+        <span class="hero-pill">Smart Pantry Tracker</span>
+        <span class="hero-pill">Building-Level Share Board</span>
+        <span class="hero-pill">Verified Trust System (Flat-linked)</span>
+        <span class="hero-pill">Personal Impact Dashboard + Leaderboard</span>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <aside class="panel">
+        <h2>Prototype Flow</h2>
+        <p class="panel-sub">Use these buttons to jump between states while presenting or doing usability walkthrough.</p>
+        <div class="flow-list" id="flowButtons">
+          <button class="flow-btn active" data-screen="onboarding">
+            <span class="flow-title">1) Onboarding & motivation</span>
+            <span class="flow-assump">Tests A1: food-guilt motivation exists</span>
+          </button>
+          <button class="flow-btn" data-screen="pantry">
+            <span class="flow-title">2) Smart Pantry Tracker</span>
+            <span class="flow-assump">Tests A5: expiry visibility drives action</span>
+          </button>
+          <button class="flow-btn" data-screen="share">
+            <span class="flow-title">3) Share Item Flow</span>
+            <span class="flow-assump">Tests A3: trust + low-friction posting</span>
+          </button>
+          <button class="flow-btn" data-screen="board">
+            <span class="flow-title">4) Building Share Board</span>
+            <span class="flow-assump">Tests A3: claim behavior with verified cues</span>
+          </button>
+          <button class="flow-btn" data-screen="dashboard">
+            <span class="flow-title">5) Impact Dashboard</span>
+            <span class="flow-assump">Tests A1: rewards reinforce behavior</span>
+          </button>
+        </div>
+
+        <div class="coverage">
+          <div class="coverage-row"><b>Q3</b> 5 clickable annotated screens are included.</div>
+          <div class="coverage-row"><b>Q4</b> End-to-end task flow: pantry → share → board → trust check → impact.</div>
+          <div class="coverage-row"><b>Q5</b> Incorporates AI-inspired fixes: anonymity default, freshness check, pickup window.</div>
+        </div>
+      </aside>
+
+      <section class="prototype-shell">
+        <div class="phone-frame">
+          <div class="phone-top">
+            <span>9:41 AM</span>
+            <span>FoodShare</span>
+            <span>WiFi • 96%</span>
+          </div>
+
+          <div class="app-screen visible" id="screen-onboarding">
+            <div class="app-header">
+              <h3>Welcome, Flat 4C 👋</h3>
+              <p>Reduce waste. Save money. Help neighbours before food expires.</p>
+              <div class="assumption-note">
+                <strong>Assumption tested (A1):</strong> Residents feel food guilt and are motivated by immediate, visible impact.
+              </div>
+            </div>
+            <div class="content">
+              <div class="card">
+                <div class="section-title">This week in your building</div>
+                <p class="muted">23 items were shared. Approx. ₹4,980 saved and 17.6 kg food kept out of the bin.</p>
+              </div>
+              <div class="card">
+                <div class="section-title">How FoodShare works</div>
+                <p class="muted">1) Track groceries in pantry.<br>2) Get color-coded expiry nudges.<br>3) Share surplus to neighbours.<br>4) Build trust via verified flat-linked history.</p>
+              </div>
+              <div class="card">
+                <div class="section-title">Design revisions from concept test</div>
+                <span class="pill medium">Anonymous posting default</span>
+                <span class="pill medium">Mandatory freshness confirmation</span>
+                <span class="pill medium">Pickup window control</span>
+              </div>
+              <button class="cta" onclick="navigateTo('pantry')">Start with My Pantry</button>
+            </div>
+            <div class="screen-footer">
+              <button class="tab" onclick="navigateTo('onboarding')">Home</button>
+              <button class="tab" onclick="navigateTo('pantry')">Pantry</button>
+              <button class="tab" onclick="navigateTo('board')">Share</button>
+              <button class="tab" onclick="navigateTo('dashboard')">Impact</button>
+            </div>
+          </div>
+
+          <div class="app-screen" id="screen-pantry">
+            <div class="app-header">
+              <h3>Smart Pantry Tracker</h3>
+              <p>Color-coded urgency helps you use or share items before expiry.</p>
+              <div class="assumption-note">
+                <strong>Assumption tested (A5):</strong> Clear expiry signals trigger daily action and prevent forgetting.
+              </div>
+            </div>
+            <div class="content">
+              <div class="card">
+                <div class="section-title">Expiring soon nudge</div>
+                <p class="muted" id="nudgeText">Checking your pantry status…</p>
+                <div class="inline-btns">
+                  <button class="cta warn" onclick="prepareSoonestShare()">Share most urgent item</button>
+                  <button class="cta secondary" onclick="navigateTo('share')">Open share form</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="section-title">Add new item</div>
+                <div class="grid-2">
+                  <div class="input-wrap">
+                    <label for="newItemName">Item name</label>
+                    <input id="newItemName" placeholder="Example: Tomatoes">
+                  </div>
+                  <div class="input-wrap">
+                    <label for="newItemQty">Quantity</label>
+                    <input id="newItemQty" placeholder="Example: 1 kg">
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div class="input-wrap">
+                    <label for="newItemExpiry">Expiry date</label>
+                    <input id="newItemExpiry" type="date">
+                  </div>
+                  <div class="input-wrap">
+                    <label for="newItemValue">Estimated value (₹)</label>
+                    <input id="newItemValue" type="number" min="1" step="1" placeholder="120">
+                  </div>
+                </div>
+                <div class="input-wrap">
+                  <label for="newItemWeight">Approx weight (kg)</label>
+                  <input id="newItemWeight" type="number" min="0.1" step="0.1" placeholder="0.6">
+                </div>
+                <button class="cta" onclick="addPantryItem()">Add to pantry</button>
+              </div>
+
+              <div class="card">
+                <div class="section-title">My items</div>
+                <div id="pantryList"></div>
+              </div>
+            </div>
+            <div class="screen-footer">
+              <button class="tab" onclick="navigateTo('onboarding')">Home</button>
+              <button class="tab active" onclick="navigateTo('pantry')">Pantry</button>
+              <button class="tab" onclick="navigateTo('board')">Share</button>
+              <button class="tab" onclick="navigateTo('dashboard')">Impact</button>
+            </div>
+          </div>
+
+          <div class="app-screen" id="screen-share">
+            <div class="app-header">
+              <h3>Post surplus to board</h3>
+              <p>Quick sharing with trust controls and food safety guardrails.</p>
+              <div class="assumption-note">
+                <strong>Assumption tested (A3):</strong> People will share if posting is easy and privacy/safety concerns are handled.
+              </div>
+            </div>
+            <div class="content">
+              <div class="card">
+                <div class="section-title">Share form</div>
+                <div class="input-wrap">
+                  <label for="shareName">Item name</label>
+                  <input id="shareName" placeholder="Example: Cooked rice">
+                </div>
+                <div class="grid-2">
+                  <div class="input-wrap">
+                    <label for="shareQty">Quantity</label>
+                    <input id="shareQty" placeholder="Example: 2 portions">
+                  </div>
+                  <div class="input-wrap">
+                    <label for="shareExpiry">Expiry date</label>
+                    <input id="shareExpiry" type="date">
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div class="input-wrap">
+                    <label for="shareValue">Estimated value (₹)</label>
+                    <input id="shareValue" type="number" min="1" step="1" placeholder="90">
+                  </div>
+                  <div class="input-wrap">
+                    <label for="shareWeight">Approx weight (kg)</label>
+                    <input id="shareWeight" type="number" min="0.1" step="0.1" placeholder="0.5">
+                  </div>
+                </div>
+                <div class="input-wrap">
+                  <label for="shareWindow">Pickup window</label>
+                  <select id="shareWindow">
+                    <option value="2">2 hours</option>
+                    <option value="4">4 hours</option>
+                    <option value="6" selected>6 hours</option>
+                  </select>
+                </div>
+                <div class="switch-row">
+                  <div>
+                    <strong>Post anonymously</strong>
+                    <span>Default ON from peer feedback</span>
+                  </div>
+                  <input type="checkbox" id="shareAnonymous" checked>
+                </div>
+                <label class="checkbox">
+                  <input type="checkbox" id="shareFreshness">
+                  <span>I confirm this item is safe to consume and stored properly.</span>
+                </label>
+                <button class="cta" onclick="submitShare()">Post to community board</button>
+                <button class="cta secondary" style="margin-top:8px;" onclick="navigateTo('pantry')">Back to pantry</button>
+              </div>
+            </div>
+            <div class="screen-footer">
+              <button class="tab" onclick="navigateTo('onboarding')">Home</button>
+              <button class="tab" onclick="navigateTo('pantry')">Pantry</button>
+              <button class="tab active" onclick="navigateTo('share')">Share</button>
+              <button class="tab" onclick="navigateTo('dashboard')">Impact</button>
+            </div>
+          </div>
+
+          <div class="app-screen" id="screen-board">
+            <div class="app-header">
+              <h3>Building Share Board</h3>
+              <p>Claim nearby surplus before it expires. Trust is tied to flat-level history.</p>
+              <div class="assumption-note">
+                <strong>Assumption tested (A3):</strong> Verified trust signals (flat + share history) increase claiming confidence.
+              </div>
+            </div>
+            <div class="content">
+              <div class="card">
+                <div class="section-title">Available now</div>
+                <p class="muted">Tap <em>Review & claim</em> to view trust details before confirming.</p>
+                <div id="boardList"></div>
+                <button class="cta secondary" style="margin-top:8px;" onclick="navigateTo('share')">Post a new item</button>
+              </div>
+            </div>
+            <div class="screen-footer">
+              <button class="tab" onclick="navigateTo('onboarding')">Home</button>
+              <button class="tab" onclick="navigateTo('pantry')">Pantry</button>
+              <button class="tab active" onclick="navigateTo('board')">Share</button>
+              <button class="tab" onclick="navigateTo('dashboard')">Impact</button>
+            </div>
+          </div>
+
+          <div class="app-screen" id="screen-dashboard">
+            <div class="app-header">
+              <h3>Your Impact Dashboard</h3>
+              <p>Track saved food, money, and community contribution over time.</p>
+              <div class="assumption-note">
+                <strong>Assumption tested (A1):</strong> Personal and social reward loops sustain long-term usage.
+              </div>
+            </div>
+            <div class="content">
+              <div class="card">
+                <div class="section-title">Personal impact</div>
+                <div class="stats-grid">
+                  <div class="stat">
+                    <div class="lbl">Food saved</div>
+                    <div class="num" id="impactFood">0.0 kg</div>
+                  </div>
+                  <div class="stat">
+                    <div class="lbl">Money saved</div>
+                    <div class="num" id="impactMoney">₹0</div>
+                  </div>
+                  <div class="stat">
+                    <div class="lbl">Shares posted</div>
+                    <div class="num" id="impactPosted">0</div>
+                  </div>
+                  <div class="stat">
+                    <div class="lbl">Items claimed</div>
+                    <div class="num" id="impactClaimed">0</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="section-title">Building leaderboard</div>
+                <div id="leaderboardList"></div>
+              </div>
+              <div class="card">
+                <div class="section-title">Recent actions</div>
+                <div id="eventList"></div>
+              </div>
+            </div>
+            <div class="screen-footer">
+              <button class="tab" onclick="navigateTo('onboarding')">Home</button>
+              <button class="tab" onclick="navigateTo('pantry')">Pantry</button>
+              <button class="tab" onclick="navigateTo('board')">Share</button>
+              <button class="tab active" onclick="navigateTo('dashboard')">Impact</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-wrap" id="claimModal">
+    <div class="modal">
+      <h4 id="claimTitle">Review claim</h4>
+      <small>Flat-linked trust profile before confirmation.</small>
+      <div class="modal-meta" id="claimMeta"></div>
+      <div class="modal-actions">
+        <button class="cta secondary" onclick="closeClaimModal()">Cancel</button>
+        <button class="cta" onclick="confirmClaim()">Confirm claim</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const currentUserFlat = "4C";
+    let pendingClaimId = null;
+    let selectedPantrySourceId = null;
+
+    const trustByFlat = {
+      "4C": { resident: "You", successfulShares: 7, successfulClaims: 5, verified: true },
+      "2A": { resident: "Flat 2A resident", successfulShares: 12, successfulClaims: 4, verified: true },
+      "3D": { resident: "Flat 3D resident", successfulShares: 9, successfulClaims: 8, verified: true },
+      "7B": { resident: "Flat 7B resident", successfulShares: 6, successfulClaims: 2, verified: true }
+    };
+
+    const impact = {
+      foodSavedKg: 3.4,
+      moneySaved: 620,
+      sharesPosted: 7,
+      itemsClaimed: 5
+    };
+
+    let activityLog = [
+      "Shared 1L milk on board · claimed by Flat 3D",
+      "Used spinach before expiry (saved ₹45)",
+      "Claimed bananas from Flat 2A"
+    ];
+
+    let pantryItems = [
+      { id: 1, name: "Milk", qty: "1 litre", expiry: datePlus(1), value: 70, weightKg: 1.0 },
+      { id: 2, name: "Spinach", qty: "500 g", expiry: datePlus(2), value: 45, weightKg: 0.5 },
+      { id: 3, name: "Brown bread", qty: "1 pack", expiry: datePlus(4), value: 40, weightKg: 0.4 },
+      { id: 4, name: "Apples", qty: "6 pcs", expiry: datePlus(6), value: 120, weightKg: 0.8 }
+    ];
+
+    let boardItems = [
+      {
+        id: 101,
+        name: "Cooked rice",
+        qty: "2 portions",
+        expiry: datePlus(1),
+        value: 90,
+        weightKg: 0.7,
+        postedByFlat: "2A",
+        anonymous: false,
+        pickupWindowHours: 4,
+        freshnessConfirmed: true
+      },
+      {
+        id: 102,
+        name: "Tomatoes",
+        qty: "700 g",
+        expiry: datePlus(2),
+        value: 60,
+        weightKg: 0.7,
+        postedByFlat: "7B",
+        anonymous: true,
+        pickupWindowHours: 6,
+        freshnessConfirmed: true
+      }
+    ];
+
+    function datePlus(daysAhead) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysAhead);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function daysLeft(dateStr) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const exp = new Date(dateStr + "T00:00:00");
+      return Math.ceil((exp - today) / 86400000);
+    }
+
+    function urgencyMeta(days) {
+      if (days <= 1) return { label: days < 0 ? "Expired" : "Urgent", badge: "high", pill: "high", text: days < 0 ? "Expired" : days + " day left" };
+      if (days <= 3) return { label: "Use soon", badge: "medium", pill: "medium", text: days + " days left" };
+      return { label: "Fresh", badge: "low", pill: "low", text: days + " days left" };
+    }
+
+    function formatCurrency(amount) {
+      return "₹" + Math.round(amount);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function navigateTo(screenKey) {
+      document.querySelectorAll(".app-screen").forEach(screen => screen.classList.remove("visible"));
+      document.getElementById("screen-" + screenKey).classList.add("visible");
+
+      document.querySelectorAll(".flow-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.screen === screenKey);
+      });
+    }
+
+    function renderPantry() {
+      pantryItems.sort((a, b) => daysLeft(a.expiry) - daysLeft(b.expiry));
+      const list = document.getElementById("pantryList");
+      if (!pantryItems.length) {
+        list.innerHTML = "<p class='muted'>No pantry items left. Add new groceries to continue tracking.</p>";
+      } else {
+        list.innerHTML = pantryItems.map(item => {
+          const d = daysLeft(item.expiry);
+          const urgency = urgencyMeta(d);
+          return `
+            <div class="item-card">
+              <div class="item-row">
+                <div>
+                  <div class="item-name">${escapeHtml(item.name)}</div>
+                  <div class="item-meta">${escapeHtml(item.qty)} · Expires ${escapeHtml(item.expiry)} · ${formatCurrency(item.value)}</div>
+                </div>
+                <span class="badge ${urgency.badge}">${urgency.text}</span>
+              </div>
+              <div class="item-actions">
+                <button class="mini-btn" onclick="markUsed(${item.id})">Mark used</button>
+                <button class="mini-btn primary" onclick="prepareShareFromPantry(${item.id})">Share now</button>
+                <button class="mini-btn danger" onclick="removePantryItem(${item.id})">Remove</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const soonest = pantryItems[0];
+      const nudgeText = document.getElementById("nudgeText");
+      if (!soonest) {
+        nudgeText.textContent = "Great job. Pantry is clear right now.";
+        return;
+      }
+      const soonDays = daysLeft(soonest.expiry);
+      if (soonDays <= 1) {
+        nudgeText.textContent = `Urgent: ${soonest.name} expires in ${Math.max(soonDays, 0)} day(s). Use now or share immediately.`;
+      } else if (soonDays <= 3) {
+        nudgeText.textContent = `${soonest.name} is nearing expiry (${soonDays} days). Consider sharing to avoid waste.`;
+      } else {
+        nudgeText.textContent = "No immediate risk. Keep tracking to stay ahead of expiry dates.";
+      }
+    }
+
+    function renderBoard() {
+      boardItems.sort((a, b) => daysLeft(a.expiry) - daysLeft(b.expiry));
+      const list = document.getElementById("boardList");
+      if (!boardItems.length) {
+        list.innerHTML = "<p class='muted'>No available listings. Post an item to help your neighbours.</p>";
+        return;
+      }
+      list.innerHTML = boardItems.map(item => {
+        const d = daysLeft(item.expiry);
+        const urgency = urgencyMeta(d);
+        const trust = trustByFlat[item.postedByFlat] || { successfulShares: 0, resident: "Resident", verified: false };
+        const byText = item.anonymous ? "Anonymous (verified resident)" : `Flat ${item.postedByFlat}`;
+        const isOwn = item.postedByFlat === currentUserFlat;
+        return `
+          <div class="board-card">
+            <div class="board-top">
+              <div>
+                <div class="item-name">${escapeHtml(item.name)}</div>
+                <div class="item-meta">${escapeHtml(item.qty)} · Expires ${escapeHtml(item.expiry)} · ${formatCurrency(item.value)}</div>
+                <span class="trust-chip">${byText} · ${trust.successfulShares} successful shares</span>
+              </div>
+              <span class="badge ${urgency.badge}">${urgency.text}</span>
+            </div>
+            <div class="item-meta">Pickup window: ${item.pickupWindowHours}h · Freshness confirmed: ${item.freshnessConfirmed ? "Yes" : "No"}</div>
+            <div class="inline-btns" style="margin-top:8px;">
+              <button class="mini-btn primary" onclick="openClaimModal(${item.id})" ${isOwn ? "disabled" : ""}>${isOwn ? "Your listing" : "Review & claim"}</button>
+              <button class="mini-btn" onclick="navigateTo('dashboard')">View my impact</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDashboard() {
+      document.getElementById("impactFood").textContent = impact.foodSavedKg.toFixed(1) + " kg";
+      document.getElementById("impactMoney").textContent = formatCurrency(impact.moneySaved);
+      document.getElementById("impactPosted").textContent = String(impact.sharesPosted);
+      document.getElementById("impactClaimed").textContent = String(impact.itemsClaimed);
+
+      const board = Object.entries(trustByFlat).map(([flat, data]) => {
+        const score = data.successfulShares * 2 + data.successfulClaims;
+        return { flat, name: data.resident, score, shares: data.successfulShares };
+      }).sort((a, b) => b.score - a.score);
+
+      const leaderboard = document.getElementById("leaderboardList");
+      leaderboard.innerHTML = board.map((entry, idx) => `
+        <div class="leaderboard-row">
+          <div class="leaderboard-name">
+            <span class="dot">${idx + 1}</span>
+            ${entry.flat === currentUserFlat ? "Flat " + entry.flat + " (You)" : "Flat " + entry.flat}
+          </div>
+          <div class="score">${entry.score} pts</div>
+        </div>
+      `).join("");
+
+      const events = document.getElementById("eventList");
+      if (!activityLog.length) {
+        events.innerHTML = "<p class='muted'>No actions yet.</p>";
+      } else {
+        events.innerHTML = activityLog.slice(0, 6).map(e => `<div class="event">${escapeHtml(e)}</div>`).join("");
+      }
+    }
+
+    function addPantryItem() {
+      const name = document.getElementById("newItemName").value.trim();
+      const qty = document.getElementById("newItemQty").value.trim();
+      const expiry = document.getElementById("newItemExpiry").value;
+      const value = Number(document.getElementById("newItemValue").value);
+      const weight = Number(document.getElementById("newItemWeight").value);
+
+      if (!name || !qty || !expiry || !value || !weight) {
+        showToast("Fill all fields before adding item.");
+        return;
+      }
+
+      pantryItems.push({
+        id: Date.now(),
+        name,
+        qty,
+        expiry,
+        value,
+        weightKg: weight
+      });
+
+      document.getElementById("newItemName").value = "";
+      document.getElementById("newItemQty").value = "";
+      document.getElementById("newItemExpiry").value = "";
+      document.getElementById("newItemValue").value = "";
+      document.getElementById("newItemWeight").value = "";
+
+      activityLog.unshift(`Added ${name} to pantry (${qty})`);
+      showToast("Item added to pantry.");
+      renderPantry();
+      renderDashboard();
+    }
+
+    function removePantryItem(id) {
+      const idx = pantryItems.findIndex(item => item.id === id);
+      if (idx === -1) return;
+      const [removed] = pantryItems.splice(idx, 1);
+      activityLog.unshift(`Removed ${removed.name} from pantry list`);
+      showToast("Item removed.");
+      renderPantry();
+      renderDashboard();
+    }
+
+    function markUsed(id) {
+      const idx = pantryItems.findIndex(item => item.id === id);
+      if (idx === -1) return;
+      const [used] = pantryItems.splice(idx, 1);
+      impact.moneySaved += used.value;
+      impact.foodSavedKg += used.weightKg;
+      activityLog.unshift(`Used ${used.name} before expiry (saved ${formatCurrency(used.value)})`);
+      showToast("Great! Item marked as used.");
+      renderPantry();
+      renderDashboard();
+    }
+
+    function prepareShareFromPantry(id) {
+      const item = pantryItems.find(i => i.id === id);
+      if (!item) return;
+      selectedPantrySourceId = id;
+      document.getElementById("shareName").value = item.name;
+      document.getElementById("shareQty").value = item.qty;
+      document.getElementById("shareExpiry").value = item.expiry;
+      document.getElementById("shareValue").value = item.value;
+      document.getElementById("shareWeight").value = item.weightKg;
+      document.getElementById("shareAnonymous").checked = true;
+      document.getElementById("shareFreshness").checked = false;
+      navigateTo("share");
+      showToast("Share form pre-filled from pantry item.");
+    }
+
+    function prepareSoonestShare() {
+      if (!pantryItems.length) {
+        showToast("No pantry item available.");
+        return;
+      }
+      pantryItems.sort((a, b) => daysLeft(a.expiry) - daysLeft(b.expiry));
+      prepareShareFromPantry(pantryItems[0].id);
+    }
+
+    function submitShare() {
+      const name = document.getElementById("shareName").value.trim();
+      const qty = document.getElementById("shareQty").value.trim();
+      const expiry = document.getElementById("shareExpiry").value;
+      const value = Number(document.getElementById("shareValue").value);
+      const weight = Number(document.getElementById("shareWeight").value);
+      const pickupWindowHours = Number(document.getElementById("shareWindow").value);
+      const anonymous = document.getElementById("shareAnonymous").checked;
+      const freshness = document.getElementById("shareFreshness").checked;
+
+      if (!name || !qty || !expiry || !value || !weight) {
+        showToast("Complete all share fields.");
+        return;
+      }
+      if (!freshness) {
+        showToast("Please confirm freshness before posting.");
+        return;
+      }
+
+      const newEntry = {
+        id: Date.now(),
+        name,
+        qty,
+        expiry,
+        value,
+        weightKg: weight,
+        postedByFlat: currentUserFlat,
+        anonymous,
+        pickupWindowHours,
+        freshnessConfirmed: freshness
+      };
+      boardItems.unshift(newEntry);
+      impact.sharesPosted += 1;
+      trustByFlat[currentUserFlat].successfulShares += 1;
+
+      if (selectedPantrySourceId) {
+        pantryItems = pantryItems.filter(item => item.id !== selectedPantrySourceId);
+      } else {
+        const autoIdx = pantryItems.findIndex(item =>
+          item.name.toLowerCase() === name.toLowerCase() &&
+          item.qty.toLowerCase() === qty.toLowerCase() &&
+          item.expiry === expiry
+        );
+        if (autoIdx > -1) pantryItems.splice(autoIdx, 1);
+      }
+
+      selectedPantrySourceId = null;
+      activityLog.unshift(`Posted ${name} to board (${anonymous ? "anonymous" : "flat visible"})`);
+      showToast("Item posted to community board.");
+
+      document.getElementById("shareName").value = "";
+      document.getElementById("shareQty").value = "";
+      document.getElementById("shareExpiry").value = "";
+      document.getElementById("shareValue").value = "";
+      document.getElementById("shareWeight").value = "";
+      document.getElementById("shareAnonymous").checked = true;
+      document.getElementById("shareFreshness").checked = false;
+
+      renderPantry();
+      renderBoard();
+      renderDashboard();
+      navigateTo("board");
+    }
+
+    function openClaimModal(itemId) {
+      const item = boardItems.find(i => i.id === itemId);
+      if (!item) return;
+      if (item.postedByFlat === currentUserFlat) {
+        showToast("You cannot claim your own listing.");
+        return;
+      }
+      pendingClaimId = itemId;
+
+      const trust = trustByFlat[item.postedByFlat] || {
+        resident: "Resident",
+        successfulShares: 0,
+        successfulClaims: 0,
+        verified: false
+      };
+      const postedBy = item.anonymous ? "Anonymous resident" : "Flat " + item.postedByFlat;
+      document.getElementById("claimTitle").textContent = "Claim: " + item.name;
+      document.getElementById("claimMeta").innerHTML = `
+        <strong>Posted by:</strong> ${postedBy}<br>
+        <strong>Verified:</strong> ${trust.verified ? "Yes" : "No"}<br>
+        <strong>Share history:</strong> ${trust.successfulShares} successful shares<br>
+        <strong>Pickup window:</strong> ${item.pickupWindowHours} hours<br>
+        <strong>Freshness check:</strong> ${item.freshnessConfirmed ? "Confirmed" : "Not confirmed"}
+      `;
+      document.getElementById("claimModal").classList.add("visible");
+    }
+
+    function closeClaimModal() {
+      pendingClaimId = null;
+      document.getElementById("claimModal").classList.remove("visible");
+    }
+
+    function confirmClaim() {
+      if (!pendingClaimId) return;
+      const idx = boardItems.findIndex(i => i.id === pendingClaimId);
+      if (idx === -1) {
+        closeClaimModal();
+        return;
+      }
+      const [claimed] = boardItems.splice(idx, 1);
+      impact.itemsClaimed += 1;
+      impact.foodSavedKg += claimed.weightKg;
+      impact.moneySaved += claimed.value;
+      trustByFlat[currentUserFlat].successfulClaims += 1;
+      if (trustByFlat[claimed.postedByFlat]) {
+        trustByFlat[claimed.postedByFlat].successfulShares += 1;
+      }
+      activityLog.unshift(`Claimed ${claimed.name} from ${claimed.anonymous ? "anonymous resident" : "Flat " + claimed.postedByFlat}`);
+
+      closeClaimModal();
+      showToast("Claim confirmed. Pickup notification sent.");
+      renderBoard();
+      renderDashboard();
+      navigateTo("dashboard");
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    document.getElementById("flowButtons").addEventListener("click", (event) => {
+      const btn = event.target.closest(".flow-btn");
+      if (!btn) return;
+      navigateTo(btn.dataset.screen);
+    });
+
+    renderPantry();
+    renderBoard();
+    renderDashboard();
+  </script>
+</body>
+</html>
